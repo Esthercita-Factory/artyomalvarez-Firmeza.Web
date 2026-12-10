@@ -1,59 +1,61 @@
-# FirmezaWeb
+# Firmeza.Client - Frontend SPA (Angular 22 Standalone)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.3.
+Frontend SPA moderno desarrollado en **Angular 22 (Standalone Components + Signals + Tailwind CSS)** para la plataforma integral **Firmeza S.A.S.**, centralizando el portal comercial B2B para clientes y el panel de control administrativo.
 
-## Development server
+---
 
-To start a local development server, run:
+## 🚀 Inicio Rápido (Ejecución Local)
 
+### 1. Instalar dependencias
 ```bash
-ng serve
+npm install
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### 2. Iniciar la aplicación
 ```bash
-ng generate component component-name
+npm start
 ```
+* **Aplicación en el navegador:** `http://localhost:4200`
+* **Conexión con Backend:** Configurada automáticamente hacia `http://localhost:5054/api` (definida en `src/environments/environment.ts`).
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
+## 💡 Nota Arquitectónica: Panel Administrativo (`Firmeza.Admin`)
+Por acuerdo arquitectónico documentado en los lineamientos técnicos del proyecto, el módulo administrativo base no se implementó en páginas monolíticas Razor (`.cshtml`), sino desacoplado dentro de esta misma SPA bajo la ruta protegida `/admin/*`:
+* **Seguridad:** Rutas blindadas mediante `adminGuard` (requiere rol `Administrador` verificado en el token JWT).
+* **Consumo:** Consume directamente la API RESTful .NET (`/api/Dashboard/metrics`, `/api/Products`, `/api/Customers`, `/api/Sales`, `/api/Rentals`, `/api/Excel`).
+
+---
+
+## 🧭 Estructura de Navegación y Rutas
+
+### A. Portal Público / Cliente B2B
+* `/materiales` — Catálogo comercial con búsqueda insensible a mayúsculas/tildes, chips por categoría, control de stock y botón para agregar al carrito.
+* `/flota` — Directorio de maquinaria pesada, camiones y remolques disponibles en patio.
+* `/cotizaciones` — Simulador en tiempo real de costos de alquiler por días con desglose de IVA (19%) y total.
+* `/carrito` — Carrito de compras con cálculo dinámico en tiempo real (`POST /api/Sales/calculate`), formalización de pedido y descarga automática del **Recibo en PDF**.
+* `/login` y `/registro` — Autenticación contra ASP.NET Core Identity con persistencia de JWT en `localStorage`.
+
+### B. Panel Administrativo (`/admin/*`)
+* `/admin/dashboard` — Métricas operacionales en vivo: total de materiales, clientes registrados, ventas del periodo y vehículos activos.
+* `/admin/materiales` — Gestión integral de existencias, modal para creación/edición, filtros de stock bajo y exportación de catálogo a PDF.
+* `/admin/alertas-stock` — Monitor centralizado de referencias críticas con inventario inferior o igual al stock mínimo (`p.stock <= p.minimumStock`).
+* `/admin/flota` y `/admin/alquileres` — Gestión de contratos de alquiler, estados de maquinaria y prevención de solapamiento de fechas.
+* `/admin/clientes` — Directorio empresarial con validación de tipo y número de documento.
+* `/admin/ventas` — Historial de transacciones comerciales y descarga segura de comprobantes PDF con mitigación IDOR.
+* `/admin/excel` — Módulo masivo para importación/exportación de archivos `.xlsx` normalizados en memoria.
+
+---
+
+## 🔑 Usuarios de Prueba
+
+Los usuarios iniciales los crea la API (`Firmeza.API`) al arrancar. El correo y la contraseña del administrador se configuran allí con las variables `ADMIN_EMAIL` y `ADMIN_PASSWORD` del archivo `.env`; no se publican en este repositorio.
+
+---
+
+## 📦 Compilación para Producción
+Para generar el bundle optimizado listo para distribución o contenedor Nginx:
 ```bash
-ng generate --help
+npm run build
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+*(Los archivos compilados se generan en `dist/firmeza-web/browser/`).*
